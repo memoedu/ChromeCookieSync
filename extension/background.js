@@ -1,8 +1,8 @@
 import { createLiveSync, SYNC_ALARM } from "./live-sync.js";
-import { cookieDomain } from "./scope.js";
+import { cookieDomain, receiverOrigin } from "./scope.js";
 import { matchesDomain } from "./sync-core.js";
 
-const sync = createLiveSync(chrome, { cookieDomain });
+const sync = createLiveSync(chrome, { cookieDomain, origin: receiverOrigin });
 chrome.cookies.onChanged.addListener(({ cookie }) => {
   if (!cookieDomain || matchesDomain(cookie.domain, cookieDomain)) sync.changed();
 });

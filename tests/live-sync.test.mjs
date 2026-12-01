@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createLiveSync, SYNC_ALARM } from "../extension/live-sync.js";
 
-function fixture({ enabled = false, request, cookieDomain } = {}) {
+function fixture({ enabled = false, request, cookieDomain, origin } = {}) {
   const state = { enabled }; const alarm = new Map(); const requests = []; const queries = []; let reads = 0; let values = [];
   const api = {
     storage: { local: { get: async () => structuredClone(state), set: async value => { Object.assign(state, structuredClone(value)); } } },
@@ -10,7 +10,7 @@ function fixture({ enabled = false, request, cookieDomain } = {}) {
     alarms: { get: async name => alarm.get(name), create: async (name, info) => alarm.set(name, info), clear: async name => alarm.delete(name) }
   };
   let available = true;
-  const sync = createLiveSync(api, { cookieDomain, fetchImpl: async (url, options) => {
+  const sync = createLiveSync(api, { cookieDomain, origin, fetchImpl: async (url, options) => {
     requests.push({ url, options });
     if (request) await request(url, options);
     if (!available) throw new Error("private-cookie-value-must-not-appear");
@@ -22,14 +22,14 @@ function fixture({ enabled = false, request, cookieDomain } = {}) {
 }
 
 test("a scoped profile queries and delivers only its own domain and subdomains", async () => {
-  const f = fixture({ enabled: true, cookieDomain: "bilibili.com" });
+  const f = fixture({ enabled: true, cookieDomain: "bilibili.com", origin: "http://127.0.0.1:43149" });
   f.cookies([".bilibili.com", "member.bilibili.com", "fakebilibili.com", "bilibili.com.example", "127.0.0.1"]
     .map((domain, index) => ({ name: `fixture-${index}`, domain, storeId: "0" })));
   await f.sync.start();
   assert.deepEqual(f.queries, [{ domain: "bilibili.com", partitionKey: {} }]);
   const posted = f.requests.find(row => row.options.method === "POST");
   assert.deepEqual(JSON.parse(posted.options.body).cookies.map(row => row.domain), [".bilibili.com", "member.bilibili.com"]);
-  assert.equal(new URL(posted.url).origin, "http://127.0.0.1:37829");
+  assert.equal(new URL(posted.url).origin, "http://127.0.0.1:43149");
 });
 
 test("disabled startup never reads or sends credentials; opt-in creates recovery alarm", async () => {
