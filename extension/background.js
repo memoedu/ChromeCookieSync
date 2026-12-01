@@ -1,10 +1,18 @@
 import { createLiveSync, SYNC_ALARM } from "./live-sync.js";
+import { cookieDomain } from "./scope.js";
+import { matchesDomain } from "./sync-core.js";
 
-const sync = createLiveSync(chrome);
-chrome.cookies.onChanged.addListener(() => sync.changed());
+const sync = createLiveSync(chrome, { cookieDomain });
+chrome.cookies.onChanged.addListener(({ cookie }) => {
+  if (!cookieDomain || matchesDomain(cookie.domain, cookieDomain)) sync.changed();
+});
 chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === SYNC_ALARM) void sync.sync(); });
 chrome.runtime.onStartup.addListener(() => { void sync.start(); });
-chrome.runtime.onInstalled.addListener(() => { void sync.start(); });
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  // The separately built, domain-scoped extension is only loaded in the dedicated profile.
+  if (cookieDomain && reason === "install") void sync.setEnabled(true);
+  else void sync.start();
+});
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id) return false;
   let operation;

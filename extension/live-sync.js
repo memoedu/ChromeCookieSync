@@ -10,7 +10,7 @@ function safeFailure(error) {
   return /^(?:cookie_sync|chrome_cookie|snapshot)_[a-z0-9_]+$/u.test(code) ? code : "cookie_sync_service_unreachable";
 }
 
-export function createLiveSync(api, { fetchImpl = fetch, origin = SERVICE_ORIGIN, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+export function createLiveSync(api, { fetchImpl = fetch, origin = SERVICE_ORIGIN, setTimer = setTimeout, clearTimer = clearTimeout, cookieDomain = null } = {}) {
   // The production worker always uses SERVICE_ORIGIN. Injection exists for isolated HTTP tests.
   const target = new URL(origin);
   if (target.protocol !== "http:" || target.hostname !== "127.0.0.1" || target.username || target.password || target.pathname !== "/" || target.search || target.hash) throw new Error("cookie_sync_loopback_target_required");
@@ -30,7 +30,7 @@ export function createLiveSync(api, { fetchImpl = fetch, origin = SERVICE_ORIGIN
       const health = await healthResponse.json();
       if (health.service !== "local-ir-browser-highlight" || health.schema !== "local-ir.chrome-live-sync/v1") throw new Error("cookie_sync_receiver_incompatible");
       if (!health.receiver_enabled) throw new Error("cookie_sync_manual_snapshot_mode");
-      const profile = await readCurrentProfile(api.cookies);
+      const profile = await readCurrentProfile(api.cookies, cookieDomain);
       if (!(await settings()).enabled) return;
       const response = await request(`${target.origin}${SNAPSHOT_PATH}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(buildSnapshot(profile.cookies, { storeIds: profile.storeIds }))
