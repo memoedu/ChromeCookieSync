@@ -21,6 +21,8 @@ Chrome 官方 Cookie API 的本地凭据同步工具。当前活动源码迁自�
 
 ## 证据和边界
 
+如只需 B 站创作中心授权，先用 `node scripts/build-bilibili-extension.mjs <新目录的绝对路径>` 生成独立扩展目录，再从专用 Chrome 资料的扩展管理页加载它。该版本安装后自动同步，仅查询 B 站域和子域，并向 `http://127.0.0.1:43149` 交付。接收端沿用既有协议，须监听此回环端口，并设置单独的私有凭据目录。该版本关闭手动下载入口，与原 37829 接收端可在不同 Chrome 资料中并行。
+
 `npm test`：9 项合成测试，包括 Cookie 属性、显式启停、离线恢复、后台唤醒恢复闹钟、退出清除、同步期间变化与隐私保护。
 
 配套服务真实 HTTP 合成验收：`D:\Artifacts\ProgressiveReading\web-import\fixture-gs6rMc\cookie-live-acceptance.json`。它使用本项目同步核心，核验受保护网页导入与正式文件哈希、服务新进程恢复、退出及热更新，不读取真实 Chrome Cookie。

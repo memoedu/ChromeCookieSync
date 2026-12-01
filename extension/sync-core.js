@@ -48,17 +48,22 @@ export function normalizeCookie(cookie) {
   };
 }
 
-export async function readAllAccessibleCookies(cookiesApi) {
+export function matchesDomain(value, domain) {
+  const cookieDomain = String(value ?? "").replace(/^\./u, "").toLowerCase();
+  return cookieDomain === domain || cookieDomain.endsWith(`.${domain}`);
+}
+
+export async function readAllAccessibleCookies(cookiesApi, domain = null) {
   if (!cookiesApi || typeof cookiesApi.getAll !== "function") {
     throw new Error("chrome_cookie_api_unavailable");
   }
-  const cookies = await cookiesApi.getAll({ partitionKey: {} });
+  const cookies = await cookiesApi.getAll({ partitionKey: {}, ...(domain ? { domain } : {}) });
   if (!Array.isArray(cookies)) throw new Error("chrome_cookie_read_invalid");
-  return cookies.map(normalizeCookie);
+  return cookies.filter(cookie => !domain || matchesDomain(cookie.domain, domain)).map(normalizeCookie);
 }
 
-export async function readCurrentProfile(cookiesApi) {
-  const cookies = await readAllAccessibleCookies(cookiesApi);
+export async function readCurrentProfile(cookiesApi, domain = null) {
+  const cookies = await readAllAccessibleCookies(cookiesApi, domain);
   const stores = typeof cookiesApi?.getAllCookieStores === "function"
     ? await cookiesApi.getAllCookieStores()
     : [];
