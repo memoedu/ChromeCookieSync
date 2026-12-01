@@ -27,6 +27,8 @@ Chrome 会按 Cookie 的 Secure 属性核对扩展权限。B 站主域的登录�
 
 Mac 可用 `node scripts/serve-bilibili-profile.mjs <已安装的渐进阅读发布目录> <私有凭据目录>` 启动这两个凭据接口。接收端复用原快照校验和写入逻辑，拒绝 B 站域以外的数据。上传器仍使用原 `chrome-current.json` 合同。接收端仅运行凭据接口，渐进阅读的导入与订阅调度继续使用原入口。
 
+用登录会话的 LaunchAgent 运行时，可追加第三个参数 `<创作专用 Chrome 资料目录>`。接收端开始监听后核对专用资料目录的归属与权限，已有实例继续运行，否则核对 Chrome 签名并在后台打开资料。启动不打开网页或窗口。Chrome 启动失败时，本机接收接口仍可接收已打开的浏览器会话。手动退出 Chrome 后可用原创作窗口入口恢复。
+
 `npm test`：9 项合成测试，包括 Cookie 属性、显式启停、离线恢复、后台唤醒恢复闹钟、退出清除、同步期间变化与隐私保护。
 
 配套服务真实 HTTP 合成验收：`D:\Artifacts\ProgressiveReading\web-import\fixture-gs6rMc\cookie-live-acceptance.json`。它使用本项目同步核心，核验受保护网页导入与正式文件哈希、服务新进程恢复、退出及热更新，不读取真实 Chrome Cookie。

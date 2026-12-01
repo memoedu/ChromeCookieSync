@@ -3,8 +3,9 @@ import { lstat, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { matchesDomain } from "../extension/sync-core.js";
+import { startCreatorProfile } from "./macos-creator-profile.mjs";
 
-const [releaseRoot, dataRoot] = process.argv.slice(2);
+const [releaseRoot, dataRoot, creatorProfile] = process.argv.slice(2);
 if (process.platform !== "darwin" || ![releaseRoot, dataRoot].every(value => value && path.isAbsolute(value))) {
   throw new Error("Expected an installed reading runtime and a separate private data directory on macOS.");
 }
@@ -64,4 +65,8 @@ const server = http.createServer((request, response) => {
   });
 });
 server.requestTimeout = 15_000;
-server.listen(43149, "127.0.0.1");
+server.listen(43149, "127.0.0.1", () => {
+  if (!creatorProfile) return;
+  startCreatorProfile(creatorProfile).then(status => console.log(`creator-profile: ${status}`),
+    () => console.error("creator-profile: startup failed; receiver remains available"));
+});
