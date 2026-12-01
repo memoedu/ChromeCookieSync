@@ -12,7 +12,9 @@ export async function buildBilibiliExtension(output) {
   const manifest = JSON.parse(await readFile(path.join(source, "manifest.json"), "utf8"));
   manifest.name = "B 站创作中心本机授权";
   manifest.description = "把此专用资料中的 B 站登录态同步至本机上传器。";
-  manifest.host_permissions = [`https://*.${domain}/*`, receiver + "/*"];
+  manifest.version = "1.1.1";
+  // Chromium checks each cookie against the scheme implied by its Secure flag.
+  manifest.host_permissions = [`https://*.${domain}/*`, `http://${domain}/*`, receiver + "/*"];
   delete manifest.action;
   await mkdir(output, { mode: 0o700 });
   for (const file of files) await copyFile(path.join(source, file), path.join(output, file));
