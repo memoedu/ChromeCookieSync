@@ -1,6 +1,6 @@
 {
   "schema": "local.chrome-cookie-snapshot",
-  "schemaVersion": 1,
+  "schemaVersion": 0,
   "sensitivity": "local_sensitive_credential",
   "snapshotId": "synthetic-empty",
   "generatedAt": "2020-01-01T00:00:00Z",
