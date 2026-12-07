@@ -1,0 +1,17 @@
+{
+  "schema": "local.chrome-cookie-snapshot",
+  "schemaVersion": 1,
+  "sensitivity": "local_sensitive_credential",
+  "snapshotId": "synthetic-empty",
+  "generatedAt": "2020-01-01T00:00:00Z",
+  "producer": {
+    "name": "chrome-cookie-sync-extension",
+    "version": "test"
+  },
+  "profile": {
+    "browser": "Google Chrome",
+    "scope": "current_regular_profile",
+    "storeIds": []
+  },
+  "cookies": []
+}
